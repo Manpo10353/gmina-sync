@@ -15,13 +15,17 @@ def parse_pdf(path):
             text = page.extract_text() or ""
             m_stop = re.search(r"Przystanek:\s*([^\n]+)", text)
             m_dir = re.search(r"Kierunek:\s*([^\n]+)", text)
-            stop = m_stop.group(1).split("www.")[0].strip() if m_stop else ""
-            direction = m_dir.group(1).split("www.")[0].strip() if m_dir else ""
+            stop = m_stop.group(1).strip() if m_stop else ""
+            direction = m_dir.group(1).strip() if m_dir else ""
             for table in page.extract_tables():
                 for row in table:
                     if not row or not row[0] or not row[0].strip().isdigit():
                         continue
+                    if len(row) != 5:
+                        raise ValueError("Invalid row length")
                     hour = int(row[0].strip())
+                    if stop == "" or direction == "":
+                        raise ValueError("Empty stop or direction in PDF")
                     for col, cell in enumerate(row[1:5]):
                         if not cell:
                             continue
