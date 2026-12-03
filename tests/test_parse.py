@@ -39,8 +39,19 @@ def test_parse_pdf_file_not_found():
         parse_pdf("nonexistent.pdf")
 
 
-def test_parse_pdf_without_tables():
-    assert parse_pdf(emptyfile) == []
+def test_parse_pdf_empty_page():
+    with pytest.raises(ValueError):
+        parse_pdf(emptyfile)
+
+
+def test_parse_pdf_without_pages():
+    pdf = MagicMock()
+    pdf.pages = []
+    with patch("gmina_sync.transport.parse.pdfplumber.open") as mock_open:
+        mock_open.return_value.__enter__.return_value = pdf
+
+        with pytest.raises(ValueError, match="PDF contains no pages"):
+            parse_pdf("nonexistent.pdf")
 
 
 @pytest.mark.parametrize("row", [
